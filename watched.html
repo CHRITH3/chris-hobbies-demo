@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>看过的影视 · Chris</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080b12;
+  --bar: #090d15;
+  --panel: #121a28;
+  --line: #273142;
+  --text: #edf1f8;
+  --text-soft: #c5cfde;
+  --muted: #93a1b8;
+  --accent: #c5d9ef;
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, transparent);
+  --gold: #d8bc8a;
+  --gold-line: color-mix(in srgb, var(--gold) 44%, transparent);
+  --ui-font: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --display-font: "Source Han Serif SC", "Noto Serif CJK SC", "STSong", "Songti SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --digits: "IBM Plex Mono", "JetBrains Mono", Consolas, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: linear-gradient(145deg, var(--bg), #0e1522 75%);
+  min-height: 100vh;
+  color: var(--text);
+  font: 14px/1.6 var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-underline-offset: 0.22em; }
+
+.site-header {
+  height: 60px;
+  padding: 0 clamp(16px, 3%, 40px);
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3.5vw, 44px);
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  letter-spacing: 2.4px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.brand span { color: var(--accent); font-size: 19px; line-height: 1; }
+
+.site-header nav {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  height: 100%;
+}
+
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.site-header nav a:hover { color: var(--text); }
+.site-header nav a.active {
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+main {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 5vw, 48px) 56px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 22px;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+
+.page-summary {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-family: var(--digits), var(--ui-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.filters button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 13px/1.4 var(--ui-font);
+  padding: 6px 12px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.filters button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.filters button[aria-pressed="true"] {
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.filters button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 10px;
+  transition: background-color 140ms ease;
+}
+
+li:hover { background: rgba(197, 217, 239, 0.035); }
+li[hidden] { display: none; }
+
+li > div { min-width: 0; flex: 1; }
+
+li > div > a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+}
+
+li > div > a:hover,
+li > div > a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.review-meta {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--digits), var(--ui-font);
+  font-variant-numeric: tabular-nums;
+}
+
+li p {
+  margin: 6px 0 0;
+  padding: 7px 12px;
+  border-left: 2px solid var(--accent-line);
+  background: linear-gradient(90deg, rgba(197, 217, 239, 0.06), transparent);
+  color: var(--text-soft);
+  font-family: var(--display-font);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--digits), var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.row-type {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--text-soft);
+  font-family: var(--ui-font);
+  font-size: 11px;
+}
+
+.row-rating {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.row-rating.pending {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.row-meta a {
+  color: var(--accent);
+  text-decoration: none;
+  font-family: var(--ui-font);
+}
+
+.row-meta a:hover { text-decoration: underline; }
+
+@media (max-width: 700px) {
+  .site-header {
+    height: auto;
+    min-height: 54px;
+    padding: 8px 14px;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+  }
+  .site-header nav {
+    flex-basis: 100%;
+    height: 36px;
+    gap: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  li { display: block; padding: 14px 4px; }
+  .row-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">c<span>✳</span> / CHRIS</a>
+  <nav>
+    <a href="index.html">兴趣星图</a>
+    <a href="watched.html" class="active" aria-current="page">看过</a>
+    <a href="index.html#ratings">豆瓣拒绝评分 ↗</a>
+  </nav>
+</header>
+<main>
+  <div class="page-head">
+    <div>
+      <h1>看过的影视</h1>
+      <p class="page-summary" id="summary">87 条 · 按豆瓣标记日期排列</p>
+    </div>
+    <div class="filters" role="group" aria-label="按类型筛选">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-filter="movie" aria-pressed="false">电影</button>
+      <button type="button" data-filter="tv" aria-pressed="false">剧集</button>
+    </div>
+  </div>
+  <ol></ol>
+</main>
+<script src="watched-data.js"></script>
+<script>
+const list = document.querySelector('ol');
+const summary = document.getElementById('summary');
+const rows = [];
+
+for (const record of watchedEntries) {
+  const row = document.createElement('li');
+  row.dataset.type = record.type;
+
+  const body = document.createElement('div');
+  const link = document.createElement('a');
+  link.href = 'index.html#douban-' + record.id;
+  link.textContent = record.title;
+  body.append(link);
+
+  if (record.comment) {
+    const label = document.createElement('small');
+    label.className = 'review-meta';
+    label.textContent = '豆瓣短评';
+    if (record.commentCreatedAt) {
+      const published = document.createElement('time');
+      published.textContent = record.commentCreatedAt;
+      published.dateTime = record.commentCreatedAt.replace(' ', 'T');
+      label.append(' · ', published);
+    }
+    const note = document.createElement('p');
+    note.textContent = record.comment;
+    body.append(document.createElement('br'), label, note);
+  }
+
+  const meta = document.createElement('small');
+  meta.className = 'row-meta';
+  const kind = document.createElement('span');
+  kind.className = 'row-type';
+  kind.textContent = record.type === 'tv' ? '剧集' : '电影';
+
+  const rating = document.createElement('span');
+  rating.className = record.stars ? 'row-rating' : 'row-rating pending';
+  rating.textContent = record.stars ? record.stars + ' / 5' : '待定';
+
+  const date = document.createElement('time');
+  date.textContent = date.dateTime = record.date;
+
+  const source = document.createElement('a');
+  source.href = 'https://movie.douban.com/subject/' + record.id + '/';
+  source.textContent = '豆瓣 ↗';
+
+  meta.append(kind, rating, date, source);
+  row.append(body, meta);
+  list.append(row);
+  rows.push(row);
+}
+
+const buttons = [...document.querySelectorAll('.filters button')];
+const counts = {
+  all: watchedEntries.length,
+  movie: watchedEntries.filter(r => r.type === 'movie').length,
+  tv: watchedEntries.filter(r => r.type === 'tv').length
+};
+buttons.forEach(btn => {
+  const key = btn.dataset.filter;
+  btn.textContent += ' ' + counts[key];
+  btn.addEventListener('click', () => {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    let shown = 0;
+    for (const row of rows) {
+      const match = key === 'all' || row.dataset.type === key;
+      row.hidden = !match;
+      if (match) shown++;
+    }
+    summary.textContent = shown + ' 条 · 按豆瓣标记日期排列';
+  });
+});
+</script>
+</body>
+</html>
